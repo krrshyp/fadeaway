@@ -19,6 +19,8 @@ import { Fireworks } from "./components/Fireworks";
 import { BirthdayCard } from "./components/BirthdayCard";
 
 import "./App.css";
+import "./password.css";
+import { PasswordScreen } from "./components/PasswordScreen";
 
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
@@ -77,13 +79,13 @@ const BACKGROUND_FADE_START = Math.max(
 );
 
 const TYPED_LINES = [
-  "> tina",
+  "> hey anoushka",
   "...",
-  "> today is your birthday",
+  "> today, you're turning 21",
   "...",
-  "> so i made you this computer program",
+  "> here's a little something from my side",
   "...",
-  "٩(◕‿◕)۶ ٩(◕‿◕)۶ ٩(◕‿◕)۶"
+  "<33333333333"
 ];
 const TYPED_CHAR_DELAY = 100;
 const POST_TYPING_SCENE_DELAY = 1000;
@@ -92,6 +94,7 @@ const CURSOR_BLINK_INTERVAL = 480;
 type BirthdayCardConfig = {
   id: string;
   image: string;
+  message?: string;
   position: [number, number, number];
   rotation: [number, number, number];
 };
@@ -100,8 +103,9 @@ const BIRTHDAY_CARDS: ReadonlyArray<BirthdayCardConfig> = [
   {
     id: "confetti",
     image: "/card.png",
+    message: `Happy Birthday\nanoushka,\n\ni don't have to tell you how much you actually mean to me\nall i want to say is that i'll always have your back and whenever things get tough, don't forget you have your hand in mine at all times\n\nenough talking, go have some good ramen now and let me know how your day was\n\nyours, krrish`,
     position: [1, 0.081, -2],
-    rotation: [-Math.PI / 2 , 0, Math.PI / 3],
+    rotation: [-Math.PI / 2, 0, Math.PI / 3],
   }
 ];
 
@@ -266,25 +270,25 @@ function AnimatedScene({
       <group ref={tableGroup}>
         <Table />
         <PictureFrame
-          image="/frame2.jpg"
+          image="/custom_frame2.jpg"
           position={[0, 0.735, 3]}
           rotation={[0, 5.6, 0]}
           scale={0.75}
         />
         <PictureFrame
-          image="/frame3.jpg"
+          image="/custom_frame3.jpg"
           position={[0, 0.735, -3]}
           rotation={[0, 4.0, 0]}
           scale={0.75}
         />
         <PictureFrame
-          image="/frame4.jpg"
+          image="/custom_frame4.jpg"
           position={[-1.5, 0.735, 2.5]}
           rotation={[0, 5.4, 0]}
           scale={0.75}
         />
         <PictureFrame
-          image="/frame1.jpg"
+          image="/custom_frame1.jpg"
           position={[-1.5, 0.735, -2.5]}
           rotation={[0, 4.2, 0]}
           scale={0.75}
@@ -294,6 +298,7 @@ function AnimatedScene({
             key={card.id}
             id={card.id}
             image={card.image}
+            message={card.message}
             tablePosition={card.position}
             tableRotation={card.rotation}
             isActive={activeCardId === card.id}
@@ -378,10 +383,11 @@ export default function App() {
   const [isCandleLit, setIsCandleLit] = useState(true);
   const [fireworksActive, setFireworksActive] = useState(false);
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
+  const [isUnlocked, setIsUnlocked] = useState(false);
   const backgroundAudioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    const audio = new Audio("/music.mp3");
+    const audio = new Audio("/bgm_clip.mp3");
     audio.loop = true;
     audio.preload = "auto";
     backgroundAudioRef.current = audio;
@@ -513,6 +519,10 @@ export default function App() {
 
   const isScenePlaying = hasStarted && sceneStarted;
 
+  if (!isUnlocked) {
+    return <PasswordScreen onUnlock={() => setIsUnlocked(true)} />;
+  }
+
   return (
     <div className="App">
       <div
@@ -560,7 +570,7 @@ export default function App() {
             onToggleCard={handleCardToggle}
           />
           <ambientLight intensity={(1 - environmentProgress) * 0.8} />
-          <directionalLight intensity={0.5} position={[2, 10, 0]} color={[1, 0.9, 0.95]}/>
+          <directionalLight intensity={0.5} position={[2, 10, 0]} color={[1, 0.9, 0.95]} />
           <Environment
             files={["/shanghai_bund_4k.hdr"]}
             backgroundRotation={[0, 3.3, 0]}

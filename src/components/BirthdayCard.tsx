@@ -1,4 +1,4 @@
-import { useCursor, useTexture } from "@react-three/drei";
+import { useCursor, useTexture, Text } from "@react-three/drei";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import {
   useCallback,
@@ -20,6 +20,7 @@ import {
 type BirthdayCardProps = {
   id: string;
   image: string;
+  message?: string;
   tablePosition: [number, number, number];
   tableRotation: [number, number, number];
   isActive: boolean;
@@ -37,6 +38,7 @@ const HOVER_LIFT = 0.04;
 export function BirthdayCard({
   id,
   image,
+  message,
   tablePosition,
   tableRotation,
   isActive,
@@ -160,12 +162,20 @@ export function BirthdayCard({
           receiveShadow
         >
           <planeGeometry args={[CARD_WIDTH, CARD_HEIGHT]} />
-          <meshStandardMaterial
-            map={texture}
-            roughness={0.35}
-            metalness={0.05}
-            toneMapped={false}
-          />
+          {message ? (
+            <meshStandardMaterial
+              color="#fffcf5" // Creamy paper color
+              roughness={0.6}
+              metalness={0.0}
+            />
+          ) : (
+            <meshStandardMaterial
+              map={texture}
+              roughness={0.35}
+              metalness={0.05}
+              toneMapped={false}
+            />
+          )}
         </mesh>
         <mesh position={[0, 0, -0.001]} rotation={[0, Math.PI, 0]}>
           <planeGeometry args={[CARD_WIDTH, CARD_HEIGHT]} />
@@ -180,6 +190,21 @@ export function BirthdayCard({
             metalness={0}
           />
         </mesh>
+        {message && (
+          <Text
+            position={[0, 0.05, 0.01]}
+            fontSize={0.035}
+            font="/fonts/Pacifico-Regular.ttf"
+            color="#2d1b2e"
+            maxWidth={CARD_WIDTH * 0.9}
+            lineHeight={1.4}
+            textAlign="center"
+            anchorX="center"
+            anchorY="middle"
+          >
+            {message}
+          </Text>
+        )}
         {children}
       </group>
     </group>
